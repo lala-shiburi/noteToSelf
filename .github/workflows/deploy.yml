@@ -27,7 +27,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
 
-          envs: SERVER_ENV,CLIENT_ENV,MONGO_ROOT_USERNAME,MONGO_ROOT_PASSWORD
+          envs: SERVER_ENV,CLIENT_ENV,MONGO_ROOT_USERNAME,MONGO_ROOT_PASSWORD,ADMIN_PASSWORD,ADMIN_SESSION_SECRET
 
           script: |
             set -eu

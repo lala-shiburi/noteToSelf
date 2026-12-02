@@ -4,6 +4,7 @@ import {
   buildDailyPayload,
   deliverDailyNotifications
 } from '../cron/sendDailyNotifications.js';
+import type { NotificationDeliverySummary } from '../cron/sendDailyNotifications.js';
 import { sendNotification } from '../utils/webPush.js';
 
 interface SubscriptionRequestBody {
@@ -19,6 +20,33 @@ interface TestNotificationBody {
 }
 
 const router = Router();
+
+export function getTestNotificationResponse(delivery: NotificationDeliverySummary) {
+  if (delivery.total === 0) {
+    return {
+      statusCode: 404,
+      message: 'No notification subscriptions found. Enable notifications in this browser first.',
+      ...delivery
+    };
+  }
+
+  if (delivery.sent === 0) {
+    return {
+      statusCode: 502,
+      message: 'Unable to send a notification to any subscribed browser.',
+      ...delivery
+    };
+  }
+
+  return {
+    statusCode: 200,
+    message:
+      delivery.failed > 0
+        ? `Test notification sent to ${delivery.sent} of ${delivery.total} subscriptions; ${delivery.failed} failed.`
+        : `Test notification sent to ${delivery.sent} subscription(s).`,
+    ...delivery
+  };
+}
 
 router.post(
   '/subscribe',
@@ -79,12 +107,9 @@ router.post(
         return res.json({ message: 'Test notification sent.', sent: 1 });
       }
 
-      await deliverDailyNotifications();
-
-      return res.json({
-        message: 'Test notification job executed.',
-        sent: 'all'
-      });
+      const delivery = await deliverDailyNotifications();
+      const { statusCode, ...responsePayload } = getTestNotificationResponse(delivery);
+      return res.status(statusCode).json(responsePayload);
     } catch (error) {
       const statusCode =
         typeof error === 'object' && error !== null && 'statusCode' in error

@@ -19,4 +19,5 @@ export interface SubscriptionDocumentShape {
 export interface NotificationPayload {
   title: string;
   body: string;
+  previewId?: string;
 }

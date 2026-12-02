@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { connectDB } from './config/db.js';
+import adminRoutes from './routes/adminRoutes.js';
 import quoteRoutes from './routes/quoteRoutes.js';
 import subscriptionRoutes from './routes/subscriptionRoutes.js';
 import { scheduleDailyNotifications } from './cron/sendDailyNotifications.js';
@@ -30,6 +31,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
 
   if (req.method === 'OPTIONS') {
     return res.sendStatus(204);
@@ -43,6 +45,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 });
 
 app.use('/api', quoteRoutes);
+app.use('/api', adminRoutes);
 app.use('/api', subscriptionRoutes);
 
 void connectDB().then(() => {

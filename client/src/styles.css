@@ -116,6 +116,65 @@ h1 {
   text-align: center;
 }
 
+.admin-card h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+}
+
+.admin-description {
+  margin-bottom: 20px;
+}
+
+.admin-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.admin-form label {
+  margin-top: 8px;
+  color: #374151;
+  font-weight: 700;
+}
+
+.admin-form input,
+.admin-form textarea {
+  width: 100%;
+  border: 1px solid rgba(17, 24, 39, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  color: #111827;
+}
+
+.admin-form textarea {
+  resize: vertical;
+}
+
+.admin-form input:focus,
+.admin-form textarea:focus {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
+}
+
+.admin-form .primary-button {
+  margin-top: 14px;
+}
+
+.back-link {
+  color: #92400e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 28px;
+}
+
 @media (max-width: 640px) {
   .card {
     padding: 28px;

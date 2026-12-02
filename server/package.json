@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch index.ts",
     "start": "tsx index.ts",
-    "seed": "tsx scripts/seedQuotes.ts"
+    "seed": "tsx scripts/seedQuotes.ts",
+    "test": "tsx --test utils/*.test.ts routes/*.test.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

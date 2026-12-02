@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import Quote from '../models/Quote.js';
+import { requireAdmin } from '../utils/adminAuth.js';
 
 interface CreateQuoteBody {
   text?: string;
@@ -11,6 +12,7 @@ const router = Router();
 
 router.post(
   '/quote',
+  requireAdmin,
   async (req: Request<Record<string, never>, unknown, CreateQuoteBody>, res: Response) => {
     try {
       const { text, author, category } = req.body;

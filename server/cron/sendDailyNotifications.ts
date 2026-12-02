@@ -31,52 +31,63 @@ async function removeInvalidSubscription(endpoint: string): Promise<void> {
   console.log(`Removed invalid subscription: ${endpoint}`);
 }
 
-export async function deliverDailyNotifications(): Promise<void> {
-  try {
-    const subscriptions = await Subscription.find().lean<SubscriptionDocumentShape[]>();
+export interface NotificationDeliverySummary {
+  total: number;
+  sent: number;
+  failed: number;
+}
 
-    if (subscriptions.length === 0) {
-      console.log('Daily push skipped: no subscriptions found');
-      return;
-    }
+export async function deliverDailyNotifications(): Promise<NotificationDeliverySummary> {
+  const subscriptions = await Subscription.find().lean<SubscriptionDocumentShape[]>();
 
-    const payload = await buildDailyPayload();
+  if (subscriptions.length === 0) {
+    console.log('Daily push skipped: no subscriptions found');
+    return { total: 0, sent: 0, failed: 0 };
+  }
 
-    for (const subscription of subscriptions) {
-      try {
-        await sendNotification(subscription, payload);
-        console.log(`Push sent successfully: ${subscription.endpoint}`);
-      } catch (error) {
-        const statusCode =
-          typeof error === 'object' && error !== null && 'statusCode' in error
-            ? Number(error.statusCode)
-            : typeof error === 'object' && error !== null && 'status' in error
-              ? Number(error.status)
-              : undefined;
+  const payload = await buildDailyPayload();
+  let sent = 0;
+  let failed = 0;
 
-        const message =
-          typeof error === 'object' && error !== null && 'body' in error
-            ? String(error.body)
-            : error instanceof Error
-              ? error.message
-              : 'Unknown push error';
+  for (const subscription of subscriptions) {
+    try {
+      await sendNotification(subscription, payload);
+      sent += 1;
+      console.log(`Push sent successfully: ${subscription.endpoint}`);
+    } catch (error) {
+      failed += 1;
 
-        console.error(`Push failed for ${subscription.endpoint}:`, message);
+      const statusCode =
+        typeof error === 'object' && error !== null && 'statusCode' in error
+          ? Number(error.statusCode)
+          : typeof error === 'object' && error !== null && 'status' in error
+            ? Number(error.status)
+            : undefined;
 
-        if (statusCode === 404 || statusCode === 410) {
-          await removeInvalidSubscription(subscription.endpoint);
-        }
+      const message =
+        typeof error === 'object' && error !== null && 'body' in error
+          ? String(error.body)
+          : error instanceof Error
+            ? error.message
+            : 'Unknown push error';
+
+      console.error(`Push failed for ${subscription.endpoint}:`, message);
+
+      if (statusCode === 404 || statusCode === 410) {
+        await removeInvalidSubscription(subscription.endpoint);
       }
     }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown cron job error';
-    console.error('Daily notification job failed:', message);
   }
+
+  return { total: subscriptions.length, sent, failed };
 }
 
 export function scheduleDailyNotifications(): void {
   cron.schedule('0 7 * * *', () => {
     console.log('Running scheduled notification job at 07:00');
-    void deliverDailyNotifications();
+    void deliverDailyNotifications().catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : 'Unknown cron job error';
+      console.error('Daily notification job failed:', message);
+    });
   });
 }

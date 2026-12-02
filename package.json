@@ -11,7 +11,8 @@
     "dev:client": "npm --workspace client run dev",
     "dev:server": "npm --workspace server run dev",
     "build": "npm --workspace client run build",
-    "seed": "npm --workspace server run seed"
+    "seed": "npm --workspace server run seed",
+    "test": "npm --workspace server test"
   },
   "devDependencies": {
     "@types/node-cron": "^3.0.11",

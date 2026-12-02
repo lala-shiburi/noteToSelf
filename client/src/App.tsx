@@ -4,10 +4,18 @@ import {
   sendSubscriptionToServer,
   subscribeUser
 } from './utils/push';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_BASE_URL } from './utils/api';
+import AdminPage from './AdminPage';
 
 function App() {
+  if (window.location.pathname === '/admin' || window.location.pathname === '/admin/') {
+    return <AdminPage />;
+  }
+
+  return <DailyCheer />;
+}
+
+function DailyCheer() {
   const [status, setStatus] = useState<string>(
     'Enable notifications to receive a daily quote at 07:00.'
   );
@@ -58,7 +66,7 @@ function App() {
         throw new Error(payload.message || 'Unable to send a test notification.');
       }
 
-      setStatus('Test notification sent. Check your browser for the push message.');
+      setStatus(payload.message || 'Test notification request completed.');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to send a test notification.';

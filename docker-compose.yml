@@ -6,8 +6,8 @@ services:
       args:
         VITE_API_URL: https://nts.lalacodes.tech
         VITE_VAPID_PUBLIC_KEY: ${VITE_VAPID_PUBLIC_KEY}
-        ADMIN_PASSWORD: ${{secrets.ADMIN_PASSWORD}}
-        ADMIN_SESSION_SECRET: ${{secrets.ADMIN_SESSION_SECRET}}
+        ADMIN_PASSWORD: ${{ADMIN_PASSWORD}}
+        ADMIN_SESSION_SECRET: ${{ADMIN_SESSION_SECRET}}
     container_name: notetoself-frontend
     restart: unless-stopped
     labels:

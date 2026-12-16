@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import QuotesTable from './QuotesTable';
 import { API_BASE_URL } from './utils/api';
 import {
   readJson,
@@ -64,6 +65,12 @@ function AdminPage() {
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState('');
   const [status, setStatus] = useState('');
+  const [quotesRefreshKey, setQuotesRefreshKey] = useState(0);
+
+  const handleSignedOut = useCallback(() => setIsAuthenticated(false), []);
+  const handleQuoteDeleted = useCallback((quoteId: string) => {
+    setRecentQuoteId((current) => (current === quoteId ? null : current));
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -147,6 +154,7 @@ function AdminPage() {
 
       const message = payload.message || 'Quote added.';
       setRecentQuoteId(payload._id);
+      setQuotesRefreshKey((key) => key + 1);
       setText('');
       setAuthor('');
       setCategory('');
@@ -321,6 +329,14 @@ function AdminPage() {
           </p>
         )}
       </section>
+
+      {isAuthenticated && (
+        <QuotesTable
+          refreshKey={quotesRefreshKey}
+          onSignedOut={handleSignedOut}
+          onDeleted={handleQuoteDeleted}
+        />
+      )}
     </main>
   );
 }

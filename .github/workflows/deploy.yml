@@ -20,8 +20,8 @@ jobs:
           CLIENT_ENV: ${{ secrets.CLIENT_ENV }}
           MONGO_ROOT_USERNAME: ${{ secrets.MONGO_ROOT_USERNAME }}
           MONGO_ROOT_PASSWORD: ${{ secrets.MONGO_ROOT_PASSWORD }}
-          ADMIN_PASSWORD: ${{secrets.ADMIN_PASSWORD}}
-          ADMIN_SESSION_SECRET: ${{secrets.ADMIN_SESSION_SECRET}}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -44,6 +44,18 @@ jobs:
             : "${CLIENT_ENV:?CLIENT_ENV is missing}"
             : "${MONGO_ROOT_USERNAME:?MONGO_ROOT_USERNAME is missing}"
             : "${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD is missing}"
+            : "${ADMIN_PASSWORD:?ADMIN_PASSWORD is missing}"
+            : "${ADMIN_SESSION_SECRET:?ADMIN_SESSION_SECRET is missing}"
+
+            # The API rejects shorter values with "Admin access is not configured."
+            if [ "$(printf '%s' "$ADMIN_PASSWORD" | wc -c)" -lt 12 ]; then
+              echo "ADMIN_PASSWORD must be at least 12 characters" >&2
+              exit 1
+            fi
+            if [ "$(printf '%s' "$ADMIN_SESSION_SECRET" | wc -c)" -lt 32 ]; then
+              echo "ADMIN_SESSION_SECRET must be at least 32 bytes" >&2
+              exit 1
+            fi
 
             # Write server environment
             printf '%s' "$SERVER_ENV" > server/.env.tmp
@@ -65,6 +77,6 @@ jobs:
             EOF
             mv .env.tmp .env
 
-            # Rebuild and restart containers
-            docker compose build --no-cache frontend
+            # Rebuild every image (frontend and api) so each deploy runs the pulled code
+            docker compose build --no-cache
             docker compose up -d --force-recreate
